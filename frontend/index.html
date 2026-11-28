@@ -5,18 +5,9 @@
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Creators Hub - The collaborative creative community platform" />
-    <script>
-      try {
-        const savedTheme = localStorage.getItem("creators-hub-theme");
-        const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = savedTheme || (systemPrefersDark ? "dark" : "light");
-      } catch {
-        document.documentElement.dataset.theme = "light";
-      }
-    </script>
     <title>Creators Hub</title>
   </head>
-  <body class="antialiased">
+  <body class="bg-gray-50 text-gray-900 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

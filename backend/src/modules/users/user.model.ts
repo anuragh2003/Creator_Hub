@@ -10,26 +10,17 @@ export interface IUser {
   avatarUrl: string;
   portfolioUrl: string;
   skills: string[];
-  interests: string[];
-  location: string;
   socialLinks: {
     website?: string;
     twitter?: string;
     instagram?: string;
     behance?: string;
     dribbble?: string;
-    linkedin?: string;
-    youtube?: string;
-    github?: string;
   };
-  isPrivate: boolean;
-  role: "user" | "admin";
   followersCount: number;
   followingCount: number;
   isVerified: boolean;
   isActive: boolean;
-  resetPasswordToken?: string;
-  resetPasswordExpires?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -58,28 +49,22 @@ const userSchema = new Schema<IUser>(
     avatarUrl: { type: String, default: "" },
     portfolioUrl: { type: String, default: "" },
     skills: [{ type: String, trim: true }],
-    interests: [{ type: String, trim: true, maxlength: 50 }],
-    location: { type: String, default: "", trim: true, maxlength: 120 },
     socialLinks: {
-      website: { type: String, default: "" },
-      twitter: { type: String, default: "" },
-      instagram: { type: String, default: "" },
-      behance: { type: String, default: "" },
-      dribbble: { type: String, default: "" },
-      linkedin: { type: String, default: "" },
-      youtube: { type: String, default: "" },
-      github: { type: String, default: "" },
+      website: String,
+      twitter: String,
+      instagram: String,
+      behance: String,
+      dribbble: String,
     },
-    isPrivate: { type: Boolean, default: false },
-    role: { type: String, enum: ["user", "admin"], default: "user" },
     followersCount: { type: Number, default: 0, min: 0 },
     followingCount: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
-    resetPasswordToken: { type: String, select: false },
-    resetPasswordExpires: { type: Date, select: false },
   },
   { timestamps: true, versionKey: false }
 );
+
+userSchema.index({ username: 1 });
+userSchema.index({ email: 1 });
 
 export const UserModel = mongoose.model<IUser>("User", userSchema);

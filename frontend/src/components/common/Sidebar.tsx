@@ -13,14 +13,18 @@ const navItems = [
 
 export default function Sidebar() {
   return (
-    <aside className="theme-sidebar fixed bottom-0 left-0 top-16 w-64 overflow-y-auto border-r">
-      <nav className="space-y-1 p-4" aria-label="Main navigation">
+    <aside className="fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-gray-200 overflow-y-auto">
+      <nav className="p-4 space-y-1">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `theme-sidebar-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${isActive ? "active" : ""}`
+              `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-violet-50 text-violet-600"
+                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`
             }
           >
             <item.icon size={20} />

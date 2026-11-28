@@ -1,223 +1,119 @@
-import { useState } from "react";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  Brush,
-  Layers3,
-  Menu,
-  Palette,
-  Sparkles,
-  UsersRound,
-  X,
-} from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
-import ThemeToggle from "../components/common/ThemeToggle";
-import TextEffect from "../components/common/TextEffect";
+import { Palette, Users, Zap, Trophy, MessageCircle, ArrowRight, Star } from "lucide-react";
 
 const features = [
-  {
-    icon: Palette,
-    number: "01",
-    title: "Give your practice a home",
-    description: "Shape a profile around your work, your interests, and the details that make your creative voice yours.",
-  },
-  {
-    icon: UsersRound,
-    number: "02",
-    title: "Find your kind of people",
-    description: "Explore a community of makers across disciplines, and discover perspectives beyond your own.",
-  },
-  {
-    icon: Layers3,
-    number: "03",
-    title: "Make something together",
-    description: "Bring different skills to the same table through shared projects, conversations, and creative challenges.",
-  },
+  { icon: Palette, title: "Showcase Your Work", description: "Build a stunning portfolio and share your creative work with creators worldwide." },
+  { icon: Users, title: "Discover Creators", description: "Connect with talented artists, designers, illustrators, and photographers." },
+  { icon: Zap, title: "Collaborate", description: "Create and join innovative multi-disciplinary creative projects." },
+  { icon: Trophy, title: "Challenges & Contests", description: "Sharpen your skills in community challenges and earn peer recognition." },
+  { icon: MessageCircle, title: "Real-time Chat", description: "Communicate directly with creators through high-speed real-time messaging." },
+  { icon: Star, title: "Get Discovered", description: "Gain visibility and find potential partners for future creative opportunities." },
 ];
 
 export default function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const entrance = reduceMotion ? false : { opacity: 0, y: 18 };
-
-  const closeMenu = () => setMenuOpen(false);
-
   return (
-    <div className="landing-page">
-      <header className="landing-header">
-        <Link to="/" className="landing-brand" aria-label="Creators Hub home">
-          <span className="landing-brand-mark"><Palette size={17} strokeWidth={2.2} /></span>
-          <span>creators<span>hub</span><i>.</i></span>
-        </Link>
-
-        <nav className="landing-desktop-nav" aria-label="Main navigation">
-          <a href="#the-space">The space</a>
-          <a href="#our-belief">Our belief</a>
-        </nav>
-
-        <div className="landing-header-actions">
-          <ThemeToggle />
-          <Link to="/login" className="landing-signin">Sign in</Link>
-          <Link to="/register" className="landing-header-cta">Join the community <ArrowRight size={15} /></Link>
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Top Bar */}
+      <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 bg-white/80 backdrop-blur-md border-b border-gray-100">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center">
+            <Palette size={16} className="text-white" />
+          </div>
+          <span className="text-lg font-bold text-gray-900">Creators Hub</span>
         </div>
-
-        <button
-          type="button"
-          className="landing-menu-button"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-          aria-controls="landing-mobile-nav"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        <div className="flex items-center gap-4">
+          <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-violet-600 transition-colors">
+            Sign in
+          </Link>
+          <Link
+            to="/register"
+            className="text-sm font-medium px-4 py-2 bg-violet-600 text-white rounded-full hover:bg-violet-700 transition-colors"
+          >
+            Get Started
+          </Link>
+        </div>
       </header>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.nav
-            id="landing-mobile-nav"
-            className="landing-mobile-nav"
-            aria-label="Mobile navigation"
-            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0 : 0.18 }}
-          >
-            <a href="#the-space" onClick={closeMenu}>The space</a>
-            <a href="#our-belief" onClick={closeMenu}>Our belief</a>
-            <Link to="/login" onClick={closeMenu}>Sign in</Link>
-            <Link to="/register" className="landing-mobile-cta" onClick={closeMenu}>Join the community <ArrowRight size={15} /></Link>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-
-      <motion.main
-        initial={entrance}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <section className="landing-hero">
-          <div className="landing-hero-grid">
-            <div className="landing-hero-copy">
-              <span className="landing-eyebrow"><Sparkles size={14} /> A home for creative lives</span>
-              <h1>
-                <span>Make the thing.</span>
-                <TextEffect text="Find your people." className="landing-title-accent" />
-              </h1>
-              <p className="landing-hero-description">
-                A creative community for the work, the people, and everything still taking shape.
-              </p>
-              <div className="landing-hero-actions">
-                <Link to="/register" className="landing-primary-cta">
-                  Find your place <ArrowRight size={17} />
-                </Link>
-                <Link to="/explore" className="landing-secondary-cta">
-                  Meet the community <ArrowDownRight size={17} />
-                </Link>
-              </div>
-              <div className="landing-note">
-                <span className="landing-note-line" />
-                <span>For the curious, the courageous, and the still-figuring-it-out.</span>
-              </div>
-            </div>
-
-            <div className="landing-artwork" role="img" aria-label="Abstract collage in the Creators Hub palette">
-              <div className="landing-artwork-wash" />
-              <div className="landing-collage-card collage-paper" aria-hidden="true">
-                <span className="collage-overline">A CREATIVE PRACTICE</span>
-                <span className="collage-serif">in progress</span>
-                <span className="collage-rule" />
-                <span className="collage-index">IDEAS · PEOPLE · POSSIBILITY</span>
-              </div>
-              <div className="landing-collage-card collage-canvas" aria-hidden="true">
-                <span className="canvas-shape canvas-peach" />
-                <span className="canvas-shape canvas-purple" />
-                <span className="canvas-shape canvas-coral" />
-                <span className="canvas-shape canvas-lime" />
-                <Brush className="canvas-mark" size={23} strokeWidth={1.4} />
-              </div>
-              <div className="landing-collage-card collage-type" aria-hidden="true">
-                <span>MAKE</span>
-                <span>ROOM</span>
-                <i>for wonder</i>
-              </div>
-              <div className="landing-sticker" aria-hidden="true">
-                <Sparkles size={17} />
-                <span>YOUR<br />NEXT<br />CHAPTER</span>
-              </div>
-              <span className="landing-art-caption">A little space to become.</span>
-            </div>
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-24 px-6 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-50/50 via-white to-indigo-50/40 pointer-events-none" />
+        <div className="relative max-w-4xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-violet-100 rounded-full text-violet-700 text-sm font-medium mb-8">
+            <Star size={14} />
+            The collaborative creative platform
           </div>
 
-          <a className="landing-scroll-cue" href="#the-space">
-            <span>Take a look around</span><ArrowDownRight size={15} />
-          </a>
-        </section>
+          <h1 className="text-5xl sm:text-6xl font-extrabold text-gray-900 tracking-tight leading-tight mb-6">
+            Where Creators{" "}
+            <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
+              Collaborate & Thrive
+            </span>
+          </h1>
 
-        <section id="the-space" className="landing-space">
-          <div className="landing-section-heading">
-            <div>
-              <span className="landing-eyebrow"><span className="landing-eyebrow-dot" /> THE SPACE</span>
-              <h2>More than what you make.<br /><em>Who you make it with.</em></h2>
-            </div>
-            <p>
-              Every creative path looks different. This is a place to share yours, find fresh inspiration, and build connections that go beyond a like.
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Showcase your portfolio, discover other creative minds, collaborate on ambitious projects, and compete in community challenges.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link
+              to="/register"
+              className="inline-flex items-center gap-2 px-6 py-3.5 bg-violet-600 text-white font-semibold rounded-xl hover:bg-violet-700 transition-colors shadow-sm"
+            >
+              Start Creating <ArrowRight size={18} />
+            </Link>
+            <Link
+              to="/explore"
+              className="inline-flex items-center gap-2 px-6 py-3.5 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors"
+            >
+              Explore Feed
+            </Link>
+          </div>
+
+          {/* Stats Bar */}
+          <div className="flex flex-wrap items-center justify-center gap-12 mt-16 pt-8 border-t border-gray-100">
+            {[
+              { value: "10K+", label: "Creators" },
+              { value: "50K+", label: "Portfolios" },
+              { value: "200+", label: "Collaborations" },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center">
+                <div className="text-3xl font-extrabold text-violet-600">{stat.value}</div>
+                <div className="text-sm font-medium text-gray-500 mt-1">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Feature Grid */}
+      <section className="py-20 px-6 bg-gray-50/70 border-t border-gray-100">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Crafted for every creative discipline</h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              From visual design to sound and illustration, explore tools made specifically for modern creators.
             </p>
           </div>
-
-          <motion.div
-            className="landing-feature-grid"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.18 }}
-            variants={{
-              hidden: {},
-              visible: {
-                transition: reduceMotion ? {} : { staggerChildren: 0.1 },
-              },
-            }}
-          >
-            {features.map(({ icon: Icon, number, title, description }) => (
-              <motion.article
-                className="landing-feature-card"
-                key={number}
-                variants={{
-                  hidden: reduceMotion ? {} : { opacity: 0, y: 18 },
-                  visible: { opacity: 1, y: 0 },
-                }}
-                transition={{ duration: reduceMotion ? 0 : 0.42 }}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {features.map((feature) => (
+              <div
+                key={feature.title}
+                className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-violet-300 hover:shadow-lg transition-all group"
               >
-                <div className="landing-feature-top">
-                  <span className="landing-feature-icon"><Icon size={20} strokeWidth={1.7} /></span>
-                  <span className="landing-feature-number">{number}</span>
+                <div className="w-12 h-12 bg-violet-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-violet-600 transition-colors">
+                  <feature.icon size={24} className="text-violet-600 group-hover:text-white transition-colors" />
                 </div>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </motion.article>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">{feature.title}</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
+              </div>
             ))}
-          </motion.div>
-        </section>
+          </div>
+        </div>
+      </section>
 
-        <section id="our-belief" className="landing-belief">
-          <span className="belief-spark" aria-hidden="true"><Sparkles size={25} /></span>
-          <span className="landing-eyebrow">A THOUGHT TO TAKE WITH YOU</span>
-          <h2>Good work grows<br />in <em>good company.</em></h2>
-          <p>Bring your whole creative self. There’s room for the first sketch and the finished piece.</p>
-          <Link to="/register" className="landing-belief-link">Make yourself at home <ArrowRight size={16} /></Link>
-          <span className="belief-orbit belief-orbit-one" aria-hidden="true" />
-          <span className="belief-orbit belief-orbit-two" aria-hidden="true" />
-        </section>
-      </motion.main>
-
-      <footer className="landing-footer">
-        <Link to="/" className="landing-brand" aria-label="Creators Hub home">
-          <span className="landing-brand-mark"><Palette size={15} strokeWidth={2.2} /></span>
-          <span>creators<span>hub</span><i>.</i></span>
-        </Link>
-        <p>Made for people who make.</p>
-        <span>© {new Date().getFullYear()} Creators Hub</span>
+      {/* Footer */}
+      <footer className="mt-auto py-8 px-6 border-t border-gray-200 text-center text-sm text-gray-500">
+        <p>© {new Date().getFullYear()} Creators Hub. All rights reserved.</p>
       </footer>
     </div>
   );

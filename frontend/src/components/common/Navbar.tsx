@@ -1,106 +1,81 @@
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowUpRight,
-  Bell,
-  LogOut,
-  Palette,
-  Search,
-  Settings,
-  UserRound,
-} from "lucide-react";
+import { Palette, Bell, Search, LogOut, User } from "lucide-react";
 import { useState } from "react";
-import { useAuth } from "../../modules/auth/context/AuthContext";
-import { disconnectSocket } from "../../services/socket";
-import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const navigate = useNavigate();
-  const { status, user, logout } = useAuth();
-  const isLoggedIn = status === "authenticated";
+  const isLoggedIn = Boolean(localStorage.getItem("accessToken"));
   const [query, setQuery] = useState("");
-  const [logoutError, setLogoutError] = useState("");
 
-  const handleSearch = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && query.trim()) {
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && query.trim()) {
       navigate(`/search?q=${encodeURIComponent(query.trim())}`);
     }
   };
 
-  const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    try {
-      setLogoutError("");
-      await logout();
-      disconnectSocket();
-      event.currentTarget.closest("details")?.removeAttribute("open");
-      navigate("/");
-    } catch {
-      setLogoutError("Unable to log out. Please try again.");
-    }
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    navigate("/");
   };
 
   return (
-    <nav className="theme-navbar fixed left-0 right-0 top-0 z-50 h-16 border-b shadow-sm">
-      <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 text-inherit no-underline">
-          <span className="brand-symbol !h-8 !w-8 !rounded-xl"><Palette size={16} /></span>
-          <span className="text-[15px] font-bold tracking-tight">Creators<span className="brand-word-accent"> Hub</span></span>
+    <nav className="fixed top-0 left-0 right-0 z-50 h-16 bg-white border-b border-gray-200 shadow-sm">
+      <div className="flex items-center justify-between h-full px-6">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center">
+            <Palette size={16} className="text-white" />
+          </div>
+          <span className="text-lg font-bold text-gray-900">Creators Hub</span>
         </Link>
 
-        <div className="mx-3 hidden max-w-md flex-1 md:block">
+        <div className="flex-1 max-w-md mx-8">
           <div className="relative">
-            <Search size={16} className="theme-nav-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearch}
               placeholder="Search creators, posts, challenges..."
-              aria-label="Search Creators Hub"
-              className="theme-nav-input w-full rounded-full border border-transparent py-2 pl-9 pr-4 text-sm transition-all focus:border-violet-400 focus:outline-none"
+              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-100 rounded-full border border-transparent focus:outline-none focus:border-violet-400 focus:bg-white transition-all"
             />
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle className="!min-h-[38px] !w-[38px] !gap-0 !px-0 [&>span]:hidden" />
-          {logoutError && <p role="alert" className="text-xs text-red-600">{logoutError}</p>}
+        <div className="flex items-center gap-3">
           {isLoggedIn ? (
             <>
               <button
-                type="button"
                 aria-label="Notifications"
-                className="theme-nav-muted rounded-full p-2 transition-colors hover:bg-[var(--brand-wash)] hover:text-[var(--brand)]"
+                className="relative p-2 text-gray-500 hover:text-violet-600 hover:bg-violet-50 rounded-full transition-colors"
               >
                 <Bell size={20} />
               </button>
-              <details className="theme-profile-menu">
-                <summary aria-label="Open account menu">
-                  {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <UserRound size={19} />}
-                  <span className="sr-only">Account menu</span>
-                </summary>
-                <div className="theme-profile-popover">
-                  <p>{user?.displayName ?? "Your studio"}</p>
-                  <span>@{user?.username ?? "creator"}</span>
-                  <Link to="/profile" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
-                    <UserRound size={15} />View profile
-                  </Link>
-                  <Link to="/profile/edit" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
-                    <Settings size={15} />Edit profile
-                  </Link>
-                  <button type="button" onClick={handleLogout}><LogOut size={15} />Sign out</button>
-                </div>
-              </details>
+              <Link
+                to="/profile"
+                aria-label="Profile"
+                className="p-2 text-gray-500 hover:text-violet-600 hover:bg-violet-50 rounded-full transition-colors"
+              >
+                <User size={20} />
+              </Link>
+              <button
+                onClick={handleLogout}
+                aria-label="Logout"
+                className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+              >
+                <LogOut size={20} />
+              </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="theme-nav-muted text-sm font-medium transition-colors hover:text-[var(--brand)]">
+              <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-violet-600 transition-colors">
                 Sign in
               </Link>
               <Link
                 to="/register"
-                className="rounded-full bg-[#5850a9] px-4 py-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#49418f]"
+                className="text-sm font-medium px-4 py-2 bg-violet-600 text-white rounded-full hover:bg-violet-700 transition-colors"
               >
-                Join the studio <ArrowUpRight size={14} className="ml-1 inline" />
+                Get Started
               </Link>
             </>
           )}

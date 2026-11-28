@@ -7,11 +7,7 @@ type AuthenticatedSocket = Socket & { user?: JwtPayload };
 
 export const initSocketIO = (io: SocketIOServer): void => {
   io.use((socket: AuthenticatedSocket, next) => {
-    const token = socket.request.headers.cookie
-      ?.split(";")
-      .map((cookie) => cookie.trim())
-      .find((cookie) => cookie.startsWith("accessToken="))
-      ?.slice("accessToken=".length);
+    const token = socket.handshake.auth?.token as string | undefined;
     if (!token) return next(new Error("Authentication required"));
 
     try {

@@ -6,6 +6,7 @@ import { ApiError } from "../utils/ApiError.js";
 export interface JwtPayload {
   userId: string;
   email: string;
+  role: "user" | "admin";
   iat?: number;
   exp?: number;
 }
@@ -20,10 +21,7 @@ declare global {
 
 export const authenticate = (req: Request, _res: Response, next: NextFunction): void => {
   try {
-    const authHeader = req.headers.authorization;
-    const token = authHeader?.startsWith("Bearer ")
-      ? authHeader.split(" ")[1]
-      : (req.cookies as Record<string, string | undefined>)?.accessToken;
+    const token = (req.cookies as Record<string, string | undefined>)?.accessToken;
 
     if (!token) {
       throw ApiError.unauthorized("Authentication token is required");
@@ -39,4 +37,19 @@ export const authenticate = (req: Request, _res: Response, next: NextFunction): 
       next(error);
     }
   }
+};
+
+export const optionalAuthenticate = (req: Request, _res: Response, next: NextFunction): void => {
+  const token = (req.cookies as Record<string, string | undefined>)?.accessToken;
+
+  if (!token) {
+    return next();
+  }
+
+  try {
+    req.user = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+  } catch {
+    req.user = undefined;
+  }
+  next();
 };

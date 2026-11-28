@@ -59,9 +59,9 @@ http://localhost:5000/api
 
 ## Authentication
 
-```
-Authorization: Bearer <jwt_token>
-```
+Authentication uses the `accessToken` HttpOnly cookie set by login and registration.
+Clients must send requests with credentials enabled. The JWT is not returned in JSON
+and should not be stored in browser-accessible storage.
 
 ## Naming Conventions
 

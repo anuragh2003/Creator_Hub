@@ -8,23 +8,17 @@ export const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("accessToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("accessToken");
-      if (window.location.pathname !== "/login" && window.location.pathname !== "/register") {
+    const isSessionCheck = error.config?.url?.endsWith("/auth/me");
+    if (error.response?.status === 401 && !isSessionCheck) {
+      if (
+        window.location.pathname !== "/login" &&
+        window.location.pathname !== "/register" &&
+        window.location.pathname !== "/forgot-password" &&
+        window.location.pathname !== "/reset-password"
+      ) {
         window.location.href = "/login";
       }
     }

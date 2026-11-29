@@ -9,7 +9,8 @@ import {
   Sparkles,
   UsersRound,
   X,
-} from "lucide-react";
+} 
+from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import ThemeToggle from "../components/common/ThemeToggle";

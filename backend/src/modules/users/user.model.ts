@@ -28,6 +28,7 @@ export interface IUser {
   followingCount: number;
   isVerified: boolean;
   isActive: boolean;
+  demoKey?: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
   createdAt: Date;
@@ -76,10 +77,16 @@ const userSchema = new Schema<IUser>(
     followingCount: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
+    demoKey: { type: String, trim: true, select: false },
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
   },
   { timestamps: true, versionKey: false }
+);
+
+userSchema.index(
+  { demoKey: 1 },
+  { unique: true, partialFilterExpression: { demoKey: { $type: "string" } } }
 );
 
 export const UserModel = mongoose.model<IUser>("User", userSchema);

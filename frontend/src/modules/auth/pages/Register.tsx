@@ -3,11 +3,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
+import axios from "axios";
 import { ArrowRight, AtSign, LockKeyhole, Sparkles, UserRound } from "lucide-react";
 import AuthInput from "../components/AuthInput";
 import AuthLayout from "../components/AuthLayout";
-import apiClient from "../../../services/api";
 import { useAuth } from "../context/AuthContext";
+import { authApi } from "../services";
 
 const registerSchema = z.object({
   username: z
@@ -50,15 +51,17 @@ export default function Register() {
   const onSubmit = async (data: RegisterForm) => {
     try {
       setServerError("");
-      await apiClient.post("/auth/register", data);
+      const response = await authApi.register(data);
       if (!(await refreshUser())) {
         setServerError("Unable to verify your new account session. Please try again.");
         return;
       }
-      navigate("/feed");
+      navigate("/feed", { state: { authNotice: response.data.message } });
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      setServerError(e.response?.data?.message ?? "Registration failed. Please try again.");
+      const message = axios.isAxiosError(err) ? err.response?.data?.message : undefined;
+      setServerError(
+        typeof message === "string" ? message : "Registration failed. Please try again."
+      );
     }
   };
 
@@ -119,7 +122,14 @@ export default function Register() {
             </div>
           )}
         </div>
-        {serverError && <p className="auth-form-error" role="alert">{serverError}</p>}
+        {serverError && (
+          <p className="auth-form-error" role="alert">
+            {serverError}
+            {serverError === "You are already registered. Please sign in." && (
+              <> <Link to="/login">Sign in</Link></>
+            )}
+          </p>
+        )}
         <button type="submit" className="auth-submit" disabled={isSubmitting}>
           <span>{isSubmitting ? "Making you a space…" : "Create your account"}</span>
           {!isSubmitting && <ArrowRight size={17} aria-hidden="true" />}

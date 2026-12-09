@@ -16,7 +16,7 @@ import ThemeToggle from "./ThemeToggle";
 export default function Navbar() {
   const navigate = useNavigate();
   const { status, user, logout } = useAuth();
-  const isLoggedIn = status === "authenticated";
+  const isLoggedIn = Boolean(user) && status !== "unauthenticated";
   const [query, setQuery] = useState("");
   const [logoutError, setLogoutError] = useState("");
 
@@ -26,12 +26,11 @@ export default function Navbar() {
     }
   };
 
-  const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleLogout = async () => {
     try {
       setLogoutError("");
       await logout();
       disconnectSocket();
-      event.currentTarget.closest("details")?.removeAttribute("open");
       navigate("/");
     } catch {
       setLogoutError("Unable to log out. Please try again.");
@@ -63,7 +62,7 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle className="!min-h-[38px] !w-[38px] !gap-0 !px-0 [&>span]:hidden" />
-          {logoutError && <p role="alert" className="text-xs text-red-600">{logoutError}</p>}
+          {logoutError && <p role="alert" className="text-xs text-[var(--danger)]">{logoutError}</p>}
           {isLoggedIn ? (
             <>
               <button
@@ -91,18 +90,24 @@ export default function Navbar() {
                 </div>
               </details>
             </>
-          ) : (
+          ) : status === "unauthenticated" ? (
             <>
               <Link to="/login" className="theme-nav-muted text-sm font-medium transition-colors hover:text-[var(--brand)]">
                 Sign in
               </Link>
               <Link
                 to="/register"
-                className="rounded-full bg-[#5850a9] px-4 py-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#49418f]"
+                className="whitespace-nowrap rounded-full bg-[var(--brand-action)] px-3 py-2 text-sm font-semibold text-[var(--brand-action-text)] no-underline transition-colors hover:bg-[var(--brand-action-hover)] sm:px-4"
               >
-                Join the studio <ArrowUpRight size={14} className="ml-1 inline" />
+                <span className="sm:hidden">Join</span>
+                <span className="hidden sm:inline">Join the studio</span>
+                <ArrowUpRight size={14} className="ml-1 inline" />
               </Link>
             </>
+          ) : (
+            <span className="theme-nav-muted text-sm" role="status">
+              {status === "error" ? "Session temporarily unavailable" : "Checking session…"}
+            </span>
           )}
         </div>
       </div>

@@ -4,6 +4,9 @@ import MainLayout from "../layouts/MainLayout";
 import HomeFeed from "../modules/posts/pages/HomeFeed";
 import CreatePost from "../modules/posts/pages/CreatePost";
 import PostDetails from "../modules/posts/pages/PostDetails";
+import MyPosts from "../modules/posts/pages/MyPosts";
+import EditPost from "../modules/posts/pages/EditPost";
+import SavedPosts from "../modules/saved/pages/SavedPosts";
 import Explore from "../modules/discovery/pages/Explore";
 import SearchResults from "../modules/discovery/pages/SearchResults";
 import NotFound from "../pages/NotFound";
@@ -33,6 +36,18 @@ export default function AppRoutes() {
             <Route element={<MainLayout />}>
               <Route path="/feed" element={<HomeFeed />} />
               <Route path="/posts/create" element={<CreatePost />} />
+              <Route
+                path="/saved"
+                element={<ProtectedRoute><SavedPosts /></ProtectedRoute>}
+              />
+              <Route
+                path="/posts/mine"
+                element={<ProtectedRoute><MyPosts /></ProtectedRoute>}
+              />
+              <Route
+                path="/posts/:postId/edit"
+                element={<ProtectedRoute><EditPost /></ProtectedRoute>}
+              />
               <Route path="/posts/:postId" element={<PostDetails />} />
               <Route path="/explore" element={<Explore />} />
               <Route path="/search" element={<SearchResults />} />

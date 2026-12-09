@@ -10,25 +10,27 @@ import {
 } from "./auth.validation.js";
 import { authService } from "./auth.service.js";
 import { UserModel } from "../users/user.model.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
   const data = registerSchema.parse(req.body);
   const result = await authService.register(data);
   setTokenCookie(res, result.token);
-  return ApiResponse.created(res, { user: result.user }, "Registration successful");
+  return ApiResponse.created(res, { user: result.user }, "Account created successfully.");
 });
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const data = loginSchema.parse(req.body);
   const result = await authService.login(data);
   setTokenCookie(res, result.token);
-  return ApiResponse.success(res, { user: result.user }, "Login successful");
+  return ApiResponse.success(res, { user: result.user }, "Welcome back!");
 });
 
 export const getMe = asyncHandler(async (req: Request, res: Response) => {
   const user = await UserModel.findById(req.user!.userId).select(
     "-passwordHash -resetPasswordToken -resetPasswordExpires"
   );
+  if (!user) throw ApiError.unauthorized("Invalid or expired token");
   return ApiResponse.success(res, { user }, "Current user identity");
 });
 

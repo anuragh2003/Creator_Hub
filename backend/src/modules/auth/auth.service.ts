@@ -9,14 +9,49 @@ import type { RegisterInput, LoginInput } from "./auth.validation.js";
 
 const SALT_ROUNDS = 12;
 
+function isDuplicateKeyError(
+  error: unknown
+): error is { code: 11000; keyPattern?: unknown; keyValue?: unknown; message?: unknown } {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  );
+}
+
+function getDuplicateKeyField(error: unknown): string | undefined {
+  if (!isDuplicateKeyError(error)) return undefined;
+
+  for (const value of [error.keyPattern, error.keyValue]) {
+    if (typeof value !== "object" || value === null) continue;
+    if ("email" in value) return "email";
+    if ("username" in value) return "username";
+  }
+
+  const message = typeof error.message === "string" ? error.message : "";
+  if (message.includes("email_1")) return "email";
+  if (message.includes("username_1")) return "username";
+  return undefined;
+}
+
+function throwRegistrationConflict(field: string): never {
+  if (field === "email") {
+    throw ApiError.conflict("You are already registered. Please sign in.");
+  }
+  throw ApiError.conflict("That username is already taken. Please choose another.");
+}
+
 export const authService = {
   async register(data: RegisterInput) {
     const { username, password, displayName } = data;
     const email = data.email.trim().toLowerCase();
 
+    // Wait for the database's unique indexes before relying on them to prevent signup races.
+    await UserModel.init();
     const existing = await UserModel.findOne({ $or: [{ email }, { username }] });
     if (existing) {
-      throw ApiError.conflict("A user with this email or username already exists");
+      throwRegistrationConflict(existing.email === email ? "email" : "username");
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
@@ -26,10 +61,19 @@ export const authService = {
       email,
       passwordHash,
       displayName: displayName ?? username,
+    }).catch((error: unknown) => {
+      const duplicateField = getDuplicateKeyField(error);
+      if (duplicateField) throwRegistrationConflict(duplicateField);
+      throw error;
     });
 
     const token = jwt.sign(
-      { userId: user._id.toString(), email: user.email, role: user.role },
+      {
+        userId: user._id.toString(),
+        email: user.email,
+        role: user.role,
+        jti: crypto.randomUUID(),
+      },
       env.JWT_SECRET,
       { expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"] }
     );
@@ -47,16 +91,24 @@ export const authService = {
 
   async login(data: LoginInput) {
     const { password } = data;
-    const email = data.email.trim().toLowerCase();
+    const identifier = data.email.trim();
+    const lookup = identifier.includes("@")
+      ? { email: identifier.toLowerCase() }
+      : { username: identifier };
 
-    const user = await UserModel.findOne({ email }).select("+passwordHash");
-    if (!user) throw ApiError.unauthorized("Invalid email or password");
+    const user = await UserModel.findOne(lookup).select("+passwordHash");
+    if (!user) throw ApiError.notFound("No account found. Please sign up.");
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) throw ApiError.unauthorized("Invalid email or password");
+    if (!isMatch) throw ApiError.unauthorized("Invalid email or password.");
 
     const token = jwt.sign(
-      { userId: user._id.toString(), email: user.email, role: user.role },
+      {
+        userId: user._id.toString(),
+        email: user.email,
+        role: user.role,
+        jti: crypto.randomUUID(),
+      },
       env.JWT_SECRET,
       { expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"] }
     );

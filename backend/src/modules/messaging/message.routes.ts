@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { getConversations, startConversation, sendMessage, getMessages } from "./message.controller.js";
 import { authenticate } from "../../middlewares/auth.middleware.js";
+import { requireDatabase } from "../../middlewares/database.middleware.js";
 
 const router = Router();
 
-router.use(authenticate);
+router.use(authenticate, requireDatabase);
 
 router.get("/conversations", getConversations);
 router.post("/conversations/:userId", startConversation);

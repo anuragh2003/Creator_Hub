@@ -13,20 +13,20 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1 w-full text-left">
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-gray-700">
+          <label htmlFor={inputId} className="text-sm font-medium text-[var(--ink)]">
             {label}
           </label>
         )}
         <input
           ref={ref}
           id={inputId}
-          className={`w-full px-4 py-2.5 text-sm border rounded-xl bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent ${
-            error ? "border-red-400 focus:ring-red-500" : "border-gray-300 hover:border-gray-400"
+          className={`w-full px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] border rounded-xl bg-[var(--field)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent ${
+            error ? "border-[var(--danger)] focus:ring-[var(--danger)]" : "border-[var(--line)] hover:border-[var(--brand)]"
           } ${className}`}
           {...props}
         />
-        {error && <p className="text-xs text-red-500">{error}</p>}
-        {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
+        {error && <p className="text-xs text-[var(--danger)]">{error}</p>}
+        {hint && !error && <p className="text-xs text-[var(--muted)]">{hint}</p>}
       </div>
     );
   }

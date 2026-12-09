@@ -3,14 +3,24 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
+import axios from "axios";
 import { ArrowRight, AtSign, LockKeyhole } from "lucide-react";
 import AuthInput from "../components/AuthInput";
 import AuthLayout from "../components/AuthLayout";
-import apiClient from "../../../services/api";
 import { useAuth } from "../context/AuthContext";
+import { authApi } from "../services";
 
 const loginSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address").toLowerCase(),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Enter your email address or username")
+    .refine(
+      (value) =>
+        z.string().email().safeParse(value).success ||
+        /^[a-zA-Z0-9_]{3,30}$/.test(value),
+      "Enter a valid email address or username"
+    ),
   password: z.string().min(1, "Password is required"),
 });
 type LoginForm = z.infer<typeof loginSchema>;
@@ -31,15 +41,17 @@ export default function Login() {
   const onSubmit = async (data: LoginForm) => {
     try {
       setServerError("");
-      await apiClient.post("/auth/login", data);
+      const response = await authApi.login(data);
       if (!(await refreshUser())) {
         setServerError("Unable to verify your login session. Please try again.");
         return;
       }
-      navigate("/feed");
+      navigate("/feed", { state: { authNotice: response.data.message } });
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      setServerError(e.response?.data?.message ?? "Invalid email or password");
+      const message = axios.isAxiosError(err) ? err.response?.data?.message : undefined;
+      setServerError(
+        typeof message === "string" ? message : "Unable to sign in right now. Please try again."
+      );
     }
   };
 
@@ -52,10 +64,9 @@ export default function Login() {
     >
       <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
         <AuthInput
-          label="Email address"
-          type="email"
-          placeholder="you@somewhere.studio"
-          autoComplete="email"
+          label="Email or username"
+          placeholder="you@somewhere.studio or username"
+          autoComplete="username"
           icon={AtSign}
           error={errors.email?.message}
           {...register("email")}
@@ -74,7 +85,14 @@ export default function Login() {
             <Link to="/forgot-password" className="auth-inline-link">Forgot password?</Link>
           </div>
         </div>
-        {serverError && <p className="auth-form-error" role="alert">{serverError}</p>}
+        {serverError && (
+          <p className="auth-form-error" role="alert">
+            {serverError}
+            {serverError === "No account found. Please sign up." && (
+              <> <Link to="/register">Sign up</Link></>
+            )}
+          </p>
+        )}
         <button type="submit" className="auth-submit" disabled={isSubmitting}>
           <span>{isSubmitting ? "Finding your space…" : "Sign in to your studio"}</span>
           {!isSubmitting && <ArrowRight size={17} aria-hidden="true" />}

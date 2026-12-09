@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -14,6 +15,7 @@ import socialRouter from "./modules/social/social.routes.js";
 import collaborationRouter from "./modules/collaborations/collaboration.routes.js";
 import messageRouter from "./modules/messaging/message.routes.js";
 import challengeRouter from "./modules/challenges/challenge.routes.js";
+import savedRouter from "./modules/saved/saved.routes.js";
 
 const app = express();
 
@@ -37,11 +39,15 @@ if (env.NODE_ENV !== "test") {
 }
 
 app.get("/api/health", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Creators Hub API is running",
+  const databaseConnected = mongoose.connection.readyState === 1;
+  res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
+    message: databaseConnected
+      ? "Creators Hub API and database are ready"
+      : "Creators Hub API is running while the database reconnects",
     data: {
-      status: "healthy",
+      status: databaseConnected ? "healthy" : "degraded",
+      database: databaseConnected ? "connected" : "unavailable",
       timestamp: new Date().toISOString(),
       environment: env.NODE_ENV,
     },
@@ -56,6 +62,7 @@ app.use("/api/social", socialRouter);
 app.use("/api/collaborations", collaborationRouter);
 app.use("/api/messages", messageRouter);
 app.use("/api/challenges", challengeRouter);
+app.use("/api/saved", savedRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

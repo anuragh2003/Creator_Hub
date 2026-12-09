@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { createProject, getProjects, getProject } from "./collaboration.controller.js";
 import { authenticate } from "../../middlewares/auth.middleware.js";
+import { requireDatabase } from "../../middlewares/database.middleware.js";
 
 const router = Router();
 
-router.get("/", getProjects);
-router.get("/:projectId", getProject);
-router.post("/", authenticate, createProject);
+router.get("/", requireDatabase, getProjects);
+router.get("/:projectId", requireDatabase, getProject);
+router.post("/", authenticate, requireDatabase, createProject);
 
 export default router;

@@ -1,5 +1,7 @@
 import { UserModel } from "../users/user.model.js";
 import { PostModel } from "../posts/post.model.js";
+import { ensureDemoContent } from "../posts/post.seed.js";
+import type { PostCategory } from "../posts/post.model.js";
 
 export const discoveryService = {
   async searchCreators(query: string, page = 1, limit = 20) {
@@ -43,11 +45,16 @@ export const discoveryService = {
     return { posts, total, page, limit };
   },
 
-  async getExplore(page = 1, limit = 20) {
-    const filter = { isPublished: true };
+  async getExplore(page = 1, limit = 20, category?: PostCategory) {
+    await ensureDemoContent();
+    const filter = {
+      isPublished: true,
+      isShowcase: { $ne: true },
+      ...(category ? { category } : {}),
+    };
     const [posts, total] = await Promise.all([
       PostModel.find(filter)
-        .sort({ likesCount: -1, createdAt: -1 })
+        .sort({ createdAt: -1, _id: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
         .populate("author", "username displayName avatarUrl"),

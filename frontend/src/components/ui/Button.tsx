@@ -9,11 +9,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses = {
-  primary: "bg-violet-600 text-white hover:bg-violet-700 focus:ring-violet-500",
+  primary: "bg-[var(--brand-action)] text-[var(--brand-action-text)] hover:bg-[var(--brand-action-hover)] focus:ring-[var(--brand)]",
   secondary: "bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500",
-  outline: "border border-violet-600 text-violet-600 hover:bg-violet-50 focus:ring-violet-500",
-  ghost: "text-gray-600 hover:bg-gray-100 focus:ring-gray-500",
-  danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
+  outline: "border border-[var(--brand)] text-[var(--brand)] hover:bg-[var(--brand-wash)] focus:ring-[var(--brand)]",
+  ghost: "text-[var(--muted)] hover:bg-[var(--brand-wash)] hover:text-[var(--brand)] focus:ring-[var(--brand)]",
+  danger: "bg-[var(--danger-action)] text-white hover:bg-[var(--danger-action-hover)] focus:ring-[var(--danger)]",
 };
 
 const sizeClasses = {
@@ -33,7 +33,7 @@ export default function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--paper)] disabled:opacity-60 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       disabled={disabled || isLoading}
       {...props}
     >

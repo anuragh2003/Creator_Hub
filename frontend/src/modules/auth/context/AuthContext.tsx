@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import type { ReactNode } from "react";
@@ -26,31 +27,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [error, setError] = useState("");
+  const userRef = useRef<UserProfile | null>(null);
+  const refreshPromiseRef = useRef<Promise<boolean> | null>(null);
 
   const refreshUser = useCallback(async (): Promise<boolean> => {
-    setStatus("loading");
+    if (refreshPromiseRef.current) return refreshPromiseRef.current;
+
+    if (userRef.current) {
+      setStatus("authenticated");
+    } else {
+      setStatus("loading");
+    }
     setError("");
 
-    try {
-      const response = await authApi.getMe();
-      setUser(response.data.data.user);
-      setStatus("authenticated");
-      return true;
-    } catch (requestError: unknown) {
-      setUser(null);
-      if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
-        setStatus("unauthenticated");
+    const refreshPromise = (async (): Promise<boolean> => {
+      try {
+        const response = await authApi.getMe();
+        const currentUser = response.data.data.user;
+        userRef.current = currentUser;
+        setUser(currentUser);
+        setStatus("authenticated");
+        return true;
+      } catch (requestError: unknown) {
+        if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
+          userRef.current = null;
+          setUser(null);
+          setStatus("unauthenticated");
+          return false;
+        }
+
+        setStatus("error");
+        setError("Unable to verify your session because the service is temporarily unavailable.");
         return false;
       }
+    })().finally(() => {
+      refreshPromiseRef.current = null;
+    });
 
-      setStatus("error");
-      setError("Unable to verify your session. Check your connection and try again.");
-      return false;
-    }
+    refreshPromiseRef.current = refreshPromise;
+    return refreshPromise;
   }, []);
+
+  useEffect(() => {
+    if (status !== "error") return;
+    const retryTimer = window.setInterval(() => {
+      void refreshUser();
+    }, 30_000);
+    return () => window.clearInterval(retryTimer);
+  }, [refreshUser, status]);
 
   const logout = useCallback(async (): Promise<void> => {
     await authApi.logout();
+    userRef.current = null;
     setUser(null);
     setStatus("unauthenticated");
     setError("");

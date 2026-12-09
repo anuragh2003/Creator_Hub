@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowUpRight,
+  ArrowRight,
   BadgeCheck,
+  Bookmark,
   CalendarDays,
   ExternalLink,
   Globe2,
@@ -14,6 +17,10 @@ import { authApi, userApi } from "../services";
 import type { UserProfile } from "../types";
 import { useAuth } from "../context/AuthContext";
 import MagicCard from "../../../components/common/MagicCard";
+import Button from "../../../components/ui/Button";
+import Card from "../../../components/ui/Card";
+import Loader from "../../../components/common/Loader";
+import PostGalleryCard from "../../posts/components/PostGalleryCard";
 
 const socialLabels: Record<string, string> = {
   website: "Website",
@@ -48,6 +55,7 @@ export default function Profile() {
     let active = true;
     setLoading(true);
     setError("");
+    setProfile(null);
 
     const request = username ? userApi.getProfile(username) : authApi.getMe();
     request
@@ -70,6 +78,22 @@ export default function Profile() {
     };
   }, [username]);
 
+  const creatorPostsQuery = useInfiniteQuery({
+    queryKey: ["creator-posts", profile?._id ?? "unavailable"],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      if (!profile) throw new Error("Creator profile is unavailable");
+      const response = await userApi.getCreatorPosts(profile._id, pageParam);
+      return response.data;
+    },
+    enabled: Boolean(profile) && !loading && !error && !isOwner,
+    getNextPageParam: (lastPage) =>
+      lastPage.meta.page < lastPage.meta.totalPages ? lastPage.meta.page + 1 : undefined,
+    retry: 1,
+  });
+  const creatorPosts = creatorPostsQuery.data?.pages.flatMap((page) => page.data) ?? [];
+  const totalCreatorPosts = creatorPostsQuery.data?.pages[0]?.meta.total ?? 0;
+
   if (loading) {
     return (
       <div className="creator-profile">
@@ -87,6 +111,7 @@ export default function Profile() {
   }
 
   return (
+    <>
     <article className="creator-profile">
       <div className="profile-topline">
         <div>
@@ -175,6 +200,26 @@ export default function Profile() {
           </div>
 
           <aside>
+            {isOwner && (
+              <section className="profile-section">
+                <Link
+                  to="/saved"
+                  className="flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand-wash)]"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--brand-wash)] text-[var(--brand)]">
+                    <Bookmark size={20} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block text-sm text-[var(--ink)]">Saved Posts</strong>
+                    <small className="mt-1 block text-xs text-[var(--muted)]">
+                      Your saved posts and collections
+                    </small>
+                  </span>
+                  <ArrowRight size={18} className="shrink-0 text-[var(--muted)]" aria-hidden="true" />
+                </Link>
+              </section>
+            )}
+
             <section className="profile-section">
               <h2>A little more</h2>
               <div className="profile-link-list">
@@ -230,5 +275,74 @@ export default function Profile() {
         </div>
       </div>
     </article>
+    {!isOwner && (
+    <section className="mx-auto mt-8 w-full max-w-6xl px-2 sm:px-4" aria-labelledby="creator-posts-heading">
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="creator-posts-heading" className="text-xl font-bold text-[var(--ink)] sm:text-2xl">
+            {isOwner ? "Your posts" : `${profile.displayName}'s posts`}
+          </h2>
+          {!creatorPostsQuery.isError && !creatorPostsQuery.isLoading && (
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              {totalCreatorPosts} {totalCreatorPosts === 1 ? "project" : "projects"}
+            </p>
+          )}
+        </div>
+        {isOwner && (
+          <Link
+            to="/posts/create"
+            className="inline-flex min-h-11 items-center rounded-xl bg-[var(--brand-action)] px-4 text-sm font-semibold text-[var(--brand-action-text)] hover:opacity-90"
+          >
+            Upload artwork
+          </Link>
+        )}
+      </header>
+
+      {creatorPostsQuery.isLoading ? (
+        <div className="flex justify-center py-10" role="status" aria-label="Loading creator posts">
+          <Loader size="lg" />
+        </div>
+      ) : creatorPostsQuery.isError ? (
+        <Card className="p-8 text-center">
+          <p className="text-sm text-[var(--danger)]" role="alert">
+            This creator's posts couldn't be loaded. Please try again.
+          </p>
+          <Button type="button" className="mt-4" onClick={() => void creatorPostsQuery.refetch()}>
+            Try again
+          </Button>
+        </Card>
+      ) : creatorPosts.length === 0 ? (
+        <Card className="p-8 text-center">
+          <p className="font-medium text-[var(--ink)]">
+            {isOwner ? "You haven't shared a post yet." : "This creator hasn't shared a post yet."}
+          </p>
+          {isOwner && (
+            <Link to="/posts/create" className="mt-3 inline-flex text-sm font-semibold text-[var(--brand)] hover:underline">
+              Create your first post
+            </Link>
+          )}
+        </Card>
+      ) : (
+        <>
+          <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+            {creatorPosts.map((post) => <PostGalleryCard key={post._id} post={post} />)}
+          </div>
+          {creatorPostsQuery.hasNextPage && (
+            <div className="mt-6 flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                isLoading={creatorPostsQuery.isFetchingNextPage}
+                onClick={() => void creatorPostsQuery.fetchNextPage()}
+              >
+                {creatorPostsQuery.isFetchingNextPage ? "Loading..." : "Load more posts"}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+    )}
+    </>
   );
 }

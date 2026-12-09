@@ -7,13 +7,13 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { status, error, refreshUser } = useAuth();
-  if (status === "loading") return <p className="p-6 text-gray-500">Checking your session...</p>;
-  if (status === "error") {
+  const { status, error, refreshUser, user } = useAuth();
+  if (status === "loading" && !user) return <p className="p-6 text-[var(--muted)]">Checking your session...</p>;
+  if (status === "error" && !user) {
     return (
       <div className="p-6 text-center">
-        <p className="text-red-600">{error}</p>
-        <button className="mt-3 text-violet-600 hover:underline" onClick={() => void refreshUser()}>
+        <p className="text-[var(--danger)]">{error}</p>
+        <button className="mt-3 text-[var(--brand)] hover:underline" onClick={() => void refreshUser()}>
           Try again
         </button>
       </div>

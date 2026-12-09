@@ -6,6 +6,17 @@ const emailSchema = z
   .email("Enter a valid email address")
   .toLowerCase();
 
+const loginIdentifierSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter your email address or username")
+  .refine(
+    (value) =>
+      z.string().email().safeParse(value).success ||
+      /^[a-zA-Z0-9_]{3,30}$/.test(value),
+    "Enter a valid email address or username"
+  );
+
 export const registerSchema = z.object({
   username: z
     .string()
@@ -23,7 +34,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: emailSchema,
+  email: loginIdentifierSchema,
   password: z.string().min(1, "Password is required"),
 });
 

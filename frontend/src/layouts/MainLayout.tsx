@@ -8,7 +8,7 @@ export default function MainLayout() {
       <Navbar />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="mt-16 ml-64 w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main className="mt-16 min-w-0 flex-1 p-4 pb-24 sm:p-6 md:ml-64 md:pb-6">
           <Outlet />
         </main>
       </div>
